@@ -23,3 +23,17 @@ def test_emergency_fund():
     f = emergency_fund(450, 300, 150)
     assert f["months_covered"] == 1.5 and f["gap"] == 450 and f["months_to_target"] == 3
     assert emergency_fund(450, 300, 0)["months_to_target"] == float("inf")
+
+import pandas as pd
+from advisor import monthly_totals
+
+def test_monthly_totals_splits_by_month_and_label():
+    data = pd.DataFrame({
+        "Date": pd.to_datetime(["2026-05-01", "2026-05-20", "2026-06-02"]),
+        "Money Out": [100.0, 40.0, 25.0],
+        "Label": ["Needs", "Wants", "Needs"],
+    })
+    m = monthly_totals(data)
+    assert m.loc["2026-05", "Needs"] == 100 and m.loc["2026-05", "Wants"] == 40
+    assert m.loc["2026-06", "Needs"] == 25
+    assert m.loc["2026-06", "Wants"] == 0        # a month with no wants should be 0, not missing

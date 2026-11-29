@@ -85,3 +85,24 @@ def emergency_fund(savings_balance, monthly_needs, monthly_saving):
         "gap": gap,
         "months_to_target": months_to_target,
     }
+
+
+import pandas as pd      # if it isn't imported already
+
+
+def prorated_income(income, month, first_date, last_date):
+    """Income for the days of `month` that the data actually covers.
+    Returns (income_for_those_days, days_covered, days_in_month)."""
+    p = pd.Period(month)
+    start = max(p.start_time.normalize(), first_date.normalize())
+    end = min(p.end_time.normalize(), last_date.normalize())
+    days = (end - start).days + 1
+    return income * days / p.days_in_month, days, p.days_in_month
+
+
+def monthly_rates(total_needs, total_spent, income, total_days):
+    """Average monthly needs and average monthly saving over the whole period.
+    Returns (avg_monthly_needs, avg_monthly_saving). Saving can be negative."""
+    income_in_period = income * total_days / 30
+    return (total_needs / total_days * 30,
+            (income_in_period - total_spent) / total_days * 30)

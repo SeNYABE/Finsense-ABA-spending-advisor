@@ -37,3 +37,29 @@ def test_monthly_totals_splits_by_month_and_label():
     assert m.loc["2026-05", "Needs"] == 100 and m.loc["2026-05", "Wants"] == 40
     assert m.loc["2026-06", "Needs"] == 25
     assert m.loc["2026-06", "Wants"] == 0        # a month with no wants should be 0, not missing
+
+
+import pandas as pd
+from advisor import monthly_rates, prorated_income
+
+FIRST, LAST = pd.Timestamp("2026-05-16"), pd.Timestamp("2026-10-23")
+
+
+def test_prorated_income_first_month_is_partial():
+    inc, days, dim = prorated_income(310, "2026-05", FIRST, LAST)
+    assert (days, dim, inc) == (16, 31, 160)
+
+
+def test_prorated_income_full_month():
+    inc, days, dim = prorated_income(300, "2026-06", FIRST, LAST)
+    assert (days, dim, inc) == (30, 30, 300)
+
+
+def test_prorated_income_last_month_is_partial():
+    inc, days, dim = prorated_income(310, "2026-10", FIRST, LAST)
+    assert (days, dim) == (23, 31) and abs(inc - 230) < 1e-9
+
+
+def test_monthly_rates():
+    assert monthly_rates(300, 1200, 900, 60) == (150, 300)     # (1800 - 1200) / 60 * 30 = 300
+    assert monthly_rates(0, 2000, 900, 60)[1] < 0               # overspending gives negative saving

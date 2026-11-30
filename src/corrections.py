@@ -8,7 +8,6 @@ CORRECTIONS_PATH = Path(__file__).resolve().parent.parent / "data" / "correction
 
 
 def make_keys(df):
-    """One stable id per transaction: date | counterparty | amount, plus #n if the same one repeats."""
     base = (df["Date"].dt.strftime("%Y-%m-%d") + "|" + df["Counterparty"].astype(str)
             + "|" + df["Money Out"].round(2).astype(str))
     return base + "#" + base.groupby(base).cumcount().astype(str)
@@ -26,7 +25,6 @@ def save_corrections(mapping, path=CORRECTIONS_PATH):
 
 
 def apply_corrections(df, column="Label", path=CORRECTIONS_PATH):
-    """Return a copy of df where `column` is overridden by any saved correction."""
     out = df.copy()
     fixes = load_corrections(path)
     if fixes:
